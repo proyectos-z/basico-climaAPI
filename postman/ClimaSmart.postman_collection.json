@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "ClimaSmart API - Taller Integracion",
+    "description": "Coleccion de prueba: clima, monedas y peliculas. Variable {{baseUrl}} = http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Clima - consulta OK",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/consulta?ciudad=Lima",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "consulta" ],
+          "query": [ { "key": "ciudad", "value": "Lima" } ]
+        },
+        "description": "Devuelve clima + categoria + recomendacion + solucion."
+      }
+    },
+    {
+      "name": "Clima - ciudad no encontrada (404)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/consulta?ciudad=CiudadInexistenteXYZ",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "consulta" ],
+          "query": [ { "key": "ciudad", "value": "CiudadInexistenteXYZ" } ]
+        },
+        "description": "Error uniforme 404 (manejado por @RestControllerAdvice)."
+      }
+    },
+    {
+      "name": "Clima - parametro faltante (400)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/consulta",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "consulta" ]
+        },
+        "description": "Validacion: falta 'ciudad' -> 400."
+      }
+    },
+    {
+      "name": "Monedas - convertir",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/convertir?de=USD&a=COP&monto=100",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "convertir" ],
+          "query": [
+            { "key": "de", "value": "USD" },
+            { "key": "a", "value": "COP" },
+            { "key": "monto", "value": "100" }
+          ]
+        },
+        "description": "Requiere EXCHANGE_API_KEY en .env."
+      }
+    },
+    {
+      "name": "Peliculas - ficha",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/peliculas?titulo=Inception",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "peliculas" ],
+          "query": [ { "key": "titulo", "value": "Inception" } ]
+        },
+        "description": "Requiere OMDB_API_KEY en .env."
+      }
+    }
+  ]
+}
