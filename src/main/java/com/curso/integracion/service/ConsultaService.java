@@ -4,6 +4,8 @@ import com.curso.integracion.config.ApiProperties;
 import com.curso.integracion.dto.ApiExternaResponse;
 import com.curso.integracion.dto.ConsultaResponse;
 import com.curso.integracion.dto.PaisApiResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ConsultaService {
 
+	private static final Logger log = LoggerFactory.getLogger(ConsultaService.class);
+
 	private final RestClient restClient;       // API 1: OpenWeatherMap
 	private final RestClient paisesClient;     // API 2: RestCountries
 	private final String apiKey;
@@ -27,15 +31,12 @@ public class ConsultaService {
 	// Inyección por constructor: campos final, testeable, sin @Value en campos.
 	public ConsultaService(ApiProperties properties,
 			@Value("${solucion.identificador:ClimaSmart}") String solucion,
-			@Value("${api.paises.base-url:https://restcountries.com}") String paisesBaseUrl) {
+			@Value("${api.paises.base-url:https://restcountries.com}") String paisesBaseUrl,
+			RestClient.Builder builder) {
 		this.apiKey = properties.apiKey();
 		this.solucion = solucion;
-		this.restClient = RestClient.builder()
-				.baseUrl(properties.baseUrl())
-				.build();
-		this.paisesClient = RestClient.builder()
-				.baseUrl(paisesBaseUrl)
-				.build();
+		this.restClient = builder.clone().baseUrl(properties.baseUrl()).build();
+		this.paisesClient = builder.clone().baseUrl(paisesBaseUrl).build();
 	}
 
 	public ConsultaResponse consultarApiExterna(String ciudad) {
@@ -98,8 +99,9 @@ public class ConsultaService {
 			if (pais != null && pais.name() != null && pais.name().common() != null) {
 				return pais.name().common();
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
 			// API secundaria opcional: ante cualquier fallo, degradar al codigo ISO.
+			log.warn("RestCountries no disponible para '{}': {}", codigoIso, ex.getMessage());
 		}
 		return codigoIso;
 	}

@@ -18,11 +18,9 @@ public class ConversionService {
 	private final RestClient restClient;
 	private final String apiKey;
 
-	public ConversionService(MonedasProperties properties) {
+	public ConversionService(MonedasProperties properties, RestClient.Builder builder) {
 		this.apiKey = properties.apiKey();
-		this.restClient = RestClient.builder()
-				.baseUrl(properties.baseUrl())
-				.build();
+		this.restClient = builder.clone().baseUrl(properties.baseUrl()).build();
 	}
 
 	public ConversionResponse convertir(String de, String a, double monto) {

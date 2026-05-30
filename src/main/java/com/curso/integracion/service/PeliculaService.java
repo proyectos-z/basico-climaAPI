@@ -18,11 +18,9 @@ public class PeliculaService {
 	private final RestClient restClient;
 	private final String apiKey;
 
-	public PeliculaService(PeliculasProperties properties) {
+	public PeliculaService(PeliculasProperties properties, RestClient.Builder builder) {
 		this.apiKey = properties.apiKey();
-		this.restClient = RestClient.builder()
-				.baseUrl(properties.baseUrl())
-				.build();
+		this.restClient = builder.clone().baseUrl(properties.baseUrl()).build();
 	}
 
 	public PeliculaResponse buscar(String titulo) {

@@ -15,8 +15,6 @@ public record ApiProperties(
 
 		String baseUrl,
 
-		String apiKey,
-
-		int timeout
+		String apiKey
 ) {
 }
